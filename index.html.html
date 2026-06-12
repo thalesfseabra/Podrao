@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Necropsia - Putrefação</title>
+<style>
+:root{
+  --bg:#eef3f6; --card:#ffffff; --ink:#1d2b34; --muted:#5f7280; --line:#d8e2e8;
+  --primary:#365a6d; --primary2:#254555; --chip:#f4f8fa; --chipOn:#d7e8f0;
+  --danger:#7d2e2e; --ok:#2f6650; --warn:#82622a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.35}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--primary2),var(--primary));color:white;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.15)}
+header h1{font-size:18px;margin:0 0 4px;font-weight:800}
+header p{font-size:12px;margin:0;opacity:.92}
+main{max-width:1040px;margin:0 auto;padding:14px 12px 90px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:10px;padding:10px 12px;font-weight:750;cursor:pointer;background:var(--primary);color:white;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button.secondary{background:#6b7d88}.danger{background:var(--danger)}.ok{background:var(--ok)}.warn{background:var(--warn)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0;box-shadow:0 2px 10px rgba(34,58,72,.05);overflow:hidden}
+details.card>summary{list-style:none;cursor:pointer;padding:14px;background:#fbfdfe;border-bottom:1px solid var(--line);font-weight:850;color:var(--primary2)}
+details.card>summary::-webkit-details-marker{display:none}
+.content{padding:12px 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.grid,.grid3{grid-template-columns:1fr}header h1{font-size:16px}}
+label{font-size:12px;font-weight:750;color:var(--muted);display:block;margin:0 0 5px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);font:inherit;outline:none}
+textarea{min-height:62px;resize:vertical}.free{min-height:54px;background:#fbfdfe}
+.sub{margin:14px 0 8px;font-size:13px;font-weight:900;color:#233f4e;text-transform:uppercase;letter-spacing:.35px;border-left:4px solid var(--primary);padding-left:8px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 10px;font-size:13px;color:#24404f;cursor:pointer;user-select:none;box-shadow:none}
+.chip.on{background:var(--chipOn);border-color:#9cb9c8;color:#153746;font-weight:850}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:#fcfeff}
+.box h3{margin:0 0 4px;font-size:15px;color:#1e4254}
+.small{font-size:11px;color:#6f838e}
+.item-card{border:1px dashed #b9c9d2;border-radius:14px;background:#fbfdfe;padding:10px;margin:10px 0}
+.item-head{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}.item-head b{color:#24495a}
+#output{white-space:pre-wrap;min-height:360px;background:#0f1f28;color:#eef7fb;border-radius:14px;border:1px solid #0b1720;padding:14px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.45}
+.matrix-row,.frag-row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;background:#fbfdfe}
+.matrix-row .chip{display:inline-block;text-align:center}
+@media(max-width:760px){.matrix-row,.frag-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<h1>Necropsia Médico-Legal - Cadáver em Avançado Estado de Putrefação</h1>
+<p>Formulário clicável para uso durante a necropsia, com foco em identificação, putrefação, lesões, limitações do exame e amostras complementares.</p>
+</header>
+<main>
+<div class="toolbar">
+<button onclick="generateReport()">Gerar texto</button>
+<button class="secondary" onclick="copyReport()">Copiar texto</button>
+<button class="secondary" onclick="expandAll(true)">Abrir tudo</button>
+<button class="secondary" onclick="expandAll(false)">Fechar tudo</button>
+<button class="danger" onclick="clearAll()">Limpar</button>
+</div>
+
+<details class="card" open>
+<summary>INTRODUÇÃO</summary>
+<div class="content grid3">
+<div><label>NIC</label><input id="intro_nic"></div>
+<div><label>Data do exame</label><input id="intro_data"></div>
+<div><label>Hora do exame</label><input id="intro_hora"></div>
+</div>
+</details>
+
+<details class="card" open>
+<summary>1. HISTÓRICO</summary>
+<div class="content">
+<label>Histórico informado / guia de remoção / boletim / relato policial</label>
+<textarea id="historico" class="free"></textarea>
+</div>
+</details>
+
+<details class="card" open>
+<summary>2. RECEBIMENTO DO CADÁVER E CONDIÇÕES PARA INÍCIO DO EXAME</summary>
+<div class="content">
+<div class="sub">Condições do cadáver para início do exame</div>
+<div class="chips" data-key="condicoes_inicio">
+<span class="chip">cadáver em saco cadavérico lacrado</span>
+<span class="chip">cadáver em saco cadavérico não lacrado</span>
+<span class="chip">cadáver fora do saco cadavérico</span>
+<span class="chip">cadáver sobre mesa de exame</span>
+<span class="chip">corpo refrigerado antes do exame</span>
+<span class="chip">corpo não refrigerado antes do exame</span>
+<span class="chip">cadáver em mesa de exame já despido</span>
+<span class="chip">cadáver em mesa de exame já lavado</span>
+<span class="chip">vestes acompanhando o cadáver</span>
+<span class="chip">vestes não encaminhadas</span>
+<span class="chip">objetos pessoais acompanhando o cadáver</span>
+<span class="chip">objetos pessoais não encaminhados</span>
+</div>
+<div class="grid">
+<div><label>Nº do lacre do saco cadavérico</label><input id="lacre_saco"></div>
+<div><label>Responsável pela entrega / remoção</label><input id="responsavel_entrega"></div>
+</div>
+<label>Observações complementares</label>
+<textarea class="free" data-free="condicoes_inicio"></textarea>
+</div>
+</details>
+
+<details class="card" open>
+<summary>3. IDENTIFICAÇÃO E CARACTERIZAÇÃO EXTERNA</summary>
+<div class="content">
+<div class="grid">
+<div><label>NIC</label><input id="nic_identificacao"></div>
+<div><label>Estatura aproximada</label><input id="estatura"></div>
+</div>
+
+<div class="sub">Sexo</div>
+<div class="chips" data-key="sexo"><span class="chip">masculino</span><span class="chip">feminino</span><span class="chip">indeterminado pelo estado de conservação</span></div>
+<textarea class="free" data-free="sexo"></textarea>
+
+<div class="sub">Idade aparente</div>
+<div class="chips" data-key="idade_aparente"><span class="chip">recém-nascido</span><span class="chip">lactante</span><span class="chip">criança</span><span class="chip">adolescente</span><span class="chip">adulto jovem</span><span class="chip">adulto</span><span class="chip">idoso</span></div>
+<textarea class="free" data-free="idade_aparente"></textarea>
+
+<div class="sub">Compleição</div>
+<div class="chips" data-key="compleicao"><span class="chip">caquético</span><span class="chip">magro</span><span class="chip">média</span><span class="chip">eutrófico</span><span class="chip">musculoso</span><span class="chip">obeso</span><span class="chip">prejudicada pelo estado putrefativo</span></div>
+<textarea class="free" data-free="compleicao"></textarea>
+
+<div class="sub">Cor da pele - classificação IBGE</div>
+<div class="chips" data-key="cor_pele"><span class="chip">branca</span><span class="chip">preta</span><span class="chip">parda</span><span class="chip">amarela</span><span class="chip">indígena</span><span class="chip">prejudicada pelo estado putrefativo</span></div>
+<textarea class="free" data-free="cor_pele"></textarea>
+
+<div class="sub">Vestes e pertences</div>
+<label>Vestes</label><textarea id="vestes" class="free"></textarea>
+<label>Pertences/objetos</label><textarea id="pertences" class="free"></textarea>
+
+<div class="sub">Cicatrizes, tatuagens, alterações congênitas, alterações adquiridas e sinais</div>
+<div class="hint">Adicionar quantos elementos forem necessários. Campo livre para localização, dimensões, forma, cor, desenho, lateralidade e demais características úteis à identificação.</div>
+<div id="marks"></div>
+<button type="button" class="ok" onclick="addMark()">Adicionar item</button>
+</div>
+</details>
+
+<details class="card" open>
+<summary>4. FENÔMENOS CADAVÉRICOS TRANSFORMATIVOS</summary>
+<div class="content">
+<div class="sub">4.1 Autólise</div>
+<div class="chips" data-key="autolise">
+<span class="chip">autólise inicial</span><span class="chip">autólise moderada</span><span class="chip">autólise avançada</span><span class="chip">amolecimento visceral</span><span class="chip">perda da arquitetura macroscópica de órgãos</span><span class="chip">mucosas friáveis</span><span class="chip">órgãos internos friáveis</span><span class="chip">exame histopatológico potencialmente prejudicado</span>
+</div>
+<textarea class="free" data-free="autolise"></textarea>
+
+<div class="sub">4.2 Putrefação</div>
+<div class="chips" data-key="putrefacao">
+<span class="chip">mancha verde abdominal</span><span class="chip">coloração esverdeada difusa</span><span class="chip">coloração violácea/enegrecida</span><span class="chip">rede venosa póstuma</span><span class="chip">fase enfisematosa/gasosa</span><span class="chip">distensão abdominal</span><span class="chip">distensão facial por gases</span><span class="chip">enfisema subcutâneo putrefativo</span><span class="chip">protrusão lingual</span><span class="chip">protrusão ocular</span><span class="chip">flictenas putrefativas</span><span class="chip">descolamento epidérmico</span><span class="chip">odor putrefativo intenso</span><span class="chip">eliminação de líquido putrefativo por orifícios naturais</span>
+</div>
+<textarea class="free" data-free="putrefacao"></textarea>
+
+<div class="sub">4.3 Liquefação / fase coliquativa</div>
+<div class="chips" data-key="liquefacao">
+<span class="chip">liquefação de partes moles</span><span class="chip">coliquação visceral</span><span class="chip">tecidos moles friáveis</span><span class="chip">perda de planos anatômicos superficiais</span><span class="chip">perda de planos anatômicos profundos</span><span class="chip">desorganização de vísceras</span><span class="chip">extravasamento de líquidos putrefativos</span><span class="chip">áreas de maceração tegumentar</span>
+</div>
+<textarea class="free" data-free="liquefacao"></textarea>
+
+<div class="sub">4.4 Esqueletização segmentar</div>
+<div class="chips" data-key="esqueletizacao">
+<span class="chip">exposição óssea em crânio</span><span class="chip">exposição óssea em face</span><span class="chip">exposição óssea em tórax</span><span class="chip">exposição óssea em abdome/pelve</span><span class="chip">exposição óssea em membros superiores</span><span class="chip">exposição óssea em membros inferiores</span><span class="chip">perda segmentar de partes moles</span><span class="chip">desarticulação segmentar</span><span class="chip">ossos parcialmente esqueletizados</span><span class="chip">ossos com partes moles aderidas</span>
+</div>
+<textarea class="free" data-free="esqueletizacao"></textarea>
+
+<div class="sub">4.5 Fauna cadavérica e ação animal</div>
+<div class="chips" data-key="fauna">
+<span class="chip">ovos de insetos</span><span class="chip">larvas presentes</span><span class="chip">pupas presentes</span><span class="chip">insetos adultos presentes</span><span class="chip">atividade larvária em orifícios naturais</span><span class="chip">atividade larvária em soluções de continuidade</span><span class="chip">predação por animais</span><span class="chip">mordeduras/roeduras pós-mortais</span><span class="chip">perda de partes moles por ação animal</span><span class="chip">coleta entomológica recomendada</span>
+</div>
+<textarea class="free" data-free="fauna"></textarea>
+
+<div class="sub">4.6 Limitações do exame decorrentes do estado putrefativo</div>
+<div class="chips" data-key="limitacoes">
+<span class="chip">estado putrefativo prejudica avaliação de equimoses</span><span class="chip">estado putrefativo prejudica avaliação de vitalidade das lesões</span><span class="chip">estado putrefativo prejudica avaliação de mucosas</span><span class="chip">estado putrefativo prejudica identificação facial</span><span class="chip">estado putrefativo prejudica exame papiloscópico</span><span class="chip">autólise avançada dos órgãos internos</span><span class="chip">alterações putrefativas podem simular lesões</span><span class="chip">necessária correlação com exames complementares</span>
+</div>
+<textarea class="free" data-free="limitacoes"></textarea>
+</div>
+</details>
+
+<details class="card" open>
+<summary>5. PELE, MUCOSAS, ORIFÍCIOS NATURAIS, GENITÁLIA EXTERNA E LESÕES EXTERNAS</summary>
+<div class="content">
+<div class="sub">Pele e mucosas avaliáveis</div>
+<div class="chips" data-key="pele">
+<span class="chip">tegumento globalmente putrefeito</span><span class="chip">tegumento parcialmente preservado</span><span class="chip">pele esverdeada</span><span class="chip">pele violácea/enegrecida</span><span class="chip">descolamento epidérmico difuso</span><span class="chip">flictenas</span><span class="chip">áreas apergaminhadas</span><span class="chip">ausência de lesões externas evidentes nas áreas preservadas</span><span class="chip">presença de soluções de continuidade</span>
+</div>
+<textarea class="free" data-free="pele"></textarea>
+
+<div class="sub">Orifícios naturais e genitália externa</div>
+<div class="chips" data-key="orificios_genitalia">
+<span class="chip">sem sangramento externo evidente</span><span class="chip">sangramento por narinas</span><span class="chip">sangramento por cavidade oral</span><span class="chip">líquido putrefativo por orifícios naturais</span><span class="chip">atividade larvária em boca/narinas</span><span class="chip">atividade larvária em região genital/anal</span><span class="chip">conteúdo fecal exteriorizado</span><span class="chip">genitália externa masculina reconhecível</span><span class="chip">genitália externa feminina reconhecível</span><span class="chip">genitália externa prejudicada pela putrefação</span><span class="chip">lesões genitais não evidentes nas áreas avaliáveis</span><span class="chip">lesões genitais suspeitas</span>
+</div>
+<textarea class="free" data-free="orificios_genitalia"></textarea>
+
+<div class="sub">Lesões externas</div>
+<div class="hint">Adicione todas as lesões suspeitas. Cada lesão tem campos para tipo, vitalidade, localização, dimensões, bordas e descrição.</div>
+<div id="lesions"></div>
+<button type="button" class="ok" onclick="addLesion()">Adicionar lesão</button>
+</div>
+</details>
+
+<details class="card" open>
+<summary>6. SINAIS EXTERNOS DE VIOLÊNCIA, ASSISTÊNCIA MÉDICA E MANIPULAÇÃO</summary>
+<div class="content">
+<div class="sub">Sinais externos de violência</div>
+<div class="chips" data-key="violencia">
+<span class="chip">ausência de sinais externos de violência dentro do possivelmente examinado</span>
+<span class="chip">lesões compatíveis com ação contundente</span>
+<span class="chip">lesões compatíveis com instrumento cortante</span>
+<span class="chip">lesões compatíveis com instrumento perfurocortante</span>
+<span class="chip">lesões compatíveis com projétil de arma de fogo</span>
+<span class="chip">sulco cervical aparente</span>
+<span class="chip">sinais de constrição cervical externa</span>
+<span class="chip">fraturas expostas</span>
+<span class="chip">amputações/desmembramento</span>
+<span class="chip">carbonização associada</span>
+</div>
+<textarea class="free" data-free="violencia"></textarea>
+
+<div class="sub">Sinais de assistência médica ou manipulação</div>
+<div class="chips" data-key="assistencia">
+<span class="chip">ausentes</span><span class="chip">punções venosas</span><span class="chip">tubo orotraqueal</span><span class="chip">traqueostomia</span><span class="chip">drenos</span><span class="chip">curativos</span><span class="chip">marcas de eletrodos</span><span class="chip">sutura cirúrgica</span><span class="chip">sonda vesical</span><span class="chip">sinais de reanimação cardiopulmonar</span><span class="chip">manipulação pós-mortal aparente</span>
+</div>
+<textarea class="free" data-free="assistencia"></textarea>
+</div>
+</details>
+
+<details class="card" open>
+<summary>7. EXAME INTERNO - ROTEIRO POR CAVIDADES E ÓRGÃOS</summary>
+<div class="content">
+<div class="hint">Texto-base editável por cavidade/órgão. Registrar achados preservados e também as limitações impostas por autólise, liquefação e putrefação.</div>
+<div id="internalExam"></div>
+</div>
+</details>
+
+<details class="card" open>
+<summary>8. OSSOS, ARTICULAÇÕES E FRATURAS</summary>
+<div class="content">
+<div class="sub">Achados osteoarticulares</div>
+<div class="chips" data-key="ossos">
+<span class="chip">sem fraturas externas evidentes nas áreas avaliáveis</span>
+<span class="chip">fratura de crânio</span>
+<span class="chip">fraturas costais</span>
+<span class="chip">fratura de coluna</span>
+<span class="chip">fratura de pelve</span>
+<span class="chip">fratura de membros superiores</span>
+<span class="chip">fratura de membros inferiores</span>
+<span class="chip">luxações/desarticulações pós-mortais</span>
+<span class="chip">ossos parcialmente expostos</span>
+<span class="chip">esqueletização parcial</span>
+<span class="chip">necessário exame radiológico</span>
+</div>
+<textarea class="free" data-free="ossos"></textarea>
+</div>
+</details>
+
+<details class="card" open>
+<summary>9. EXAMES COMPLEMENTARES, AMOSTRAS E LACRES</summary>
+<div class="content">
+<div class="sub">Exames solicitados</div>
+<div class="chips" data-key="exames">
+<span class="chip">radiológico</span><span class="chip">radiografias</span><span class="chip">tomografia computadorizada</span><span class="chip">DNA</span><span class="chip">toxicológico post mortem</span><span class="chip">alcoolemia post mortem</span><span class="chip">histopatológico</span><span class="chip">entomologia forense</span><span class="chip">pesquisa de diatomáceas</span><span class="chip">resíduos de disparo/vestígios</span>
+</div>
+<textarea class="free" data-free="exames"></textarea>
+
+<div class="sub">Matrizes/amostras com lacre</div>
+<div id="matrixBox">
+<div class="matrix-row"><span class="chip" data-matrix="sangue periférico">sangue periférico</span><div><label>Nº do lacre</label><input data-matrix-lacre="sangue periférico"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="sangue cardíaco">sangue cardíaco</span><div><label>Nº do lacre</label><input data-matrix-lacre="sangue cardíaco"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="urina">urina</span><div><label>Nº do lacre</label><input data-matrix-lacre="urina"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="humor vítreo">humor vítreo</span><div><label>Nº do lacre</label><input data-matrix-lacre="humor vítreo"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="conteúdo gástrico">conteúdo gástrico</span><div><label>Nº do lacre</label><input data-matrix-lacre="conteúdo gástrico"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="fragmento hepático">fragmento hepático</span><div><label>Nº do lacre</label><input data-matrix-lacre="fragmento hepático"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="músculo esquelético">músculo esquelético</span><div><label>Nº do lacre</label><input data-matrix-lacre="músculo esquelético"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="osso/dente para DNA">osso/dente para DNA</span><div><label>Nº do lacre</label><input data-matrix-lacre="osso/dente para DNA"></div><div></div></div>
+<div class="matrix-row"><span class="chip" data-matrix="larvas/insetos">larvas/insetos</span><div><label>Nº do lacre</label><input data-matrix-lacre="larvas/insetos"></div><div></div></div>
+</div>
+<textarea class="free" data-free="matrizes"></textarea>
+
+<div class="sub">Fragmentos anatomopatológicos</div>
+<div id="fragments"></div>
+<button type="button" class="ok" onclick="addFragment()">Adicionar fragmento</button>
+</div>
+</details>
+
+<details class="card" open>
+<summary>TEXTO GERADO</summary>
+<div class="content">
+<div class="toolbar"><button onclick="generateReport()">Atualizar texto</button><button class="secondary" onclick="copyReport()">Copiar</button></div>
+<div id="output"></div>
+</div>
+</details>
+</main>
+
+<script>
+const internalData=[
+{title:'7.1 Cavidade craniana',key:'int_cranio',base:'Aberta a cavidade craniana pela técnica usual, foram examinadas a calota craniana, as meninges e as estruturas encefálicas remanescentes. Considerando o estado putrefativo, valorizaram-se achados macroscópicos persistentes, como fraturas, coleções hemorrágicas volumosas, lesões expansivas e alterações traumáticas detectáveis.',opts:['calota craniana íntegra','fratura de calota craniana','afundamento craniano','meninges autolisadas','encéfalo autolisado/liquefeito','hemorragia intracraniana grosseira não evidenciada','hematoma subdural possível/evidente','hemorragia subaracnoide possível/evidente','lesão expansiva aparente','massa encefálica parcialmente preservada','exame intracraniano prejudicado pela autólise']},
+{title:'7.2 Pescoço, hioide, laringe e vias aéreas superiores',key:'int_pescoco',base:'O pescoço foi dissecado por planos, com avaliação da musculatura cervical, osso hioide, cartilagens laríngeas, laringe, faringe, traqueia e estruturas vasculares cervicais. No contexto de putrefação, a pesquisa de infiltração hemorrágica e vitalidade de lesões cervicais foi interpretada com cautela.',opts:['hioide íntegro','fratura de hioide','cartilagens laríngeas íntegras','fratura de cartilagem laríngea','vias aéreas superiores pérvias','corpo estranho em via aérea','conteúdo alimentar em via aérea','secreção/líquido putrefativo em via aérea','musculatura cervical autolisada','infiltração hemorrágica cervical não avaliável','sulco cervical externo correlacionável','exame cervical prejudicado pela putrefação']},
+{title:'7.3 Cavidade torácica',key:'int_torax',base:'Aberta a cavidade torácica, foram examinadas as pleuras, o mediastino, o pericárdio, os pulmões, o coração e os grandes vasos. A avaliação buscou identificar hemotórax, hemopericárdio, fraturas costais, lesões penetrantes, ruptura de grandes vasos e alterações cardiopulmonares grosseiras.',opts:['pleuras autolisadas','sem hemotórax macroscópico','hemotórax','pneumotórax não avaliável','fraturas costais','mediastino sem coleção hemorrágica grosseira','hemorragia mediastinal','pericárdio preservado','hemopericárdio','sinais de tamponamento prejudicados pela putrefação','aorta torácica ateromatosa','rotura/dissecção de aorta suspeita','órgãos torácicos autolisados']},
+{title:'7.4 Coração e coronárias',key:'int_coracao',base:'O coração foi examinado quanto a volume, paredes ventriculares, cavidades, miocárdio, valvas e artérias coronárias. Pelo estado putrefativo, alterações finas de infarto recente podem não ser reconhecíveis macroscopicamente, sendo mais valorizados achados como cardiomegalia, hipertrofia, calcificações valvares, ateromatose coronariana grave e trombose grosseira.',opts:['cardiomegalia','hipertrofia ventricular esquerda','dilatação cardíaca','miocárdio autolisado','áreas cicatriciais esbranquiçadas','infarto recente não avaliável macroscopicamente','valva aórtica calcificada','valva mitral calcificada','ateromatose coronariana leve','ateromatose coronariana moderada','ateromatose coronariana grave','calcificação coronariana','trombose coronariana grosseira','coronárias prejudicadas pela putrefação']},
+{title:'7.5 Pulmões e artérias pulmonares',key:'int_pulmoes',base:'Os pulmões e as artérias pulmonares foram avaliados quanto à presença de congestão, edema, consolidações, material aspirado, lesões traumáticas e trombos nos ramos principais. A autólise e a putrefação podem limitar a interpretação de congestão, edema e pneumonia.',opts:['pulmões autolisados','congestão não avaliável com segurança','edema pulmonar prejudicado pela putrefação','consolidação pneumônica possível','sem trombo em ramos principais','tromboembolismo pulmonar macroscópico','trombo em sela','conteúdo aspirado possível','lesões pulmonares traumáticas','exame pulmonar limitado pela putrefação']},
+{title:'7.6 Cavidade abdominal e peritônio',key:'int_abdome',base:'Aberta a cavidade abdominal, foram avaliados peritônio, diafragma, fígado, baço, pâncreas, estômago, intestinos, rins, bexiga, grandes vasos e órgãos pélvicos quando presentes. Pesquisaram-se hemoperitônio, roturas viscerais, perfurações, aneurismas, lesões traumáticas e conteúdo gástrico.',opts:['peritônio autolisado','sem hemoperitônio macroscópico','hemoperitônio','líquido putrefativo cavitário','diafragma íntegro','rotura visceral aparente','peritonite não avaliável com segurança','aorta abdominal ateromatosa','aneurisma de aorta abdominal','rotura vascular suspeita','órgãos abdominais autolisados']},
+{title:'7.7 Fígado, baço e pâncreas',key:'int_visceras',base:'Fígado, baço e pâncreas foram examinados quanto a volume, cápsula, consistência, coloração, liquefação, roturas, lesões focais, congestão, esteatose, cirrose, pancreatite e alterações traumáticas ou infecciosas detectáveis.',opts:['fígado autolisado','esteatose macroscópica possível','cirrose macroscópica','rotura hepática','baço autolisado/liquefeito','rotura esplênica','pâncreas autolisado','pancreatite não avaliável com segurança','sem lesões traumáticas grosseiras nessas vísceras','alterações limitadas pela autólise']},
+{title:'7.8 Estômago e alças intestinais',key:'int_digestivo',base:'Estômago e alças intestinais foram examinados quanto ao conteúdo, odor, presença de comprimidos, corpos estranhos, sangue, perfurações, isquemia, obstrução, roturas e alterações putrefativas. Em putrefação avançada, a distinção entre alteração vital e pós-mortal pode estar prejudicada.',opts:['conteúdo gástrico ausente/escasso','conteúdo alimentar presente','odor etílico','comprimidos/corpos estranhos','mucosa autolisada','conteúdo hemático suspeito','sem perfuração intestinal grosseira','perfuração intestinal','isquemia intestinal não avaliável','alças distendidas por gases putrefativos','exame digestivo prejudicado pela autólise']},
+{title:'7.9 Rins, bexiga e órgãos genitais internos',key:'int_urinario',base:'Rins, bexiga e órgãos genitais internos, quando presentes, foram examinados quanto a autólise, preservação anatômica, cálculos, hidronefrose, cistos, lesões traumáticas, urina residual, sinais gestacionais ou alterações pélvicas relevantes.',opts:['rins autolisados','cistos renais','cálculos renais/urinários','hidronefrose','bexiga vazia','bexiga com urina residual','órgãos pélvicos autolisados','útero ausente/não aplicável','gestação não evidenciada macroscopicamente','exame urogenital limitado pela putrefação']}
+];
+
+function chipHTML(arr){return arr.map(x=>`<span class="chip">${x}</span>`).join('')}
+function buildInternal(){const wrap=document.getElementById('internalExam');wrap.innerHTML='';internalData.forEach(o=>{const div=document.createElement('div');div.className='box';div.innerHTML=`<h3>${o.title}</h3><span class="small">Texto-base editável</span><textarea class="free base-text" data-base="${o.key}">${o.base}</textarea><div class="chips" data-key="${o.key}">${chipHTML(o.opts)}</div><textarea class="free" data-free="${o.key}"></textarea>`;wrap.appendChild(div)})}
+function initChips(){document.body.addEventListener('click',e=>{if(e.target.classList.contains('chip'))e.target.classList.toggle('on')})}
+function selected(key){return [...document.querySelectorAll(`.chips[data-key="${key}"] .chip.on`)].map(x=>x.textContent.trim())}
+function free(key){const el=document.querySelector(`[data-free="${key}"]`);return el?el.value.trim():''}
+function base(key){const el=document.querySelector(`[data-base="${key}"]`);return el?el.value.trim():''}
+function val(id){const el=document.getElementById(id);return el&&el.value.trim()?el.value.trim():''}
+function phraseList(arr){if(!arr.length)return''; if(arr.length===1)return arr[0]; return arr.slice(0,-1).join(', ')+' e '+arr[arr.length-1]}
+function compose(title,key,lead){const arr=selected(key),f=free(key);const bits=[];if(arr.length)bits.push(phraseList(arr));if(f)bits.push(f);return bits.length?`${title}: ${lead?lead+' ':''}${bits.join('; ')}.`:''}
+function simple(title,value){return value?`${title}: ${value}.`:''}
+function section(title,lines){const good=lines.filter(Boolean);return good.length?`${title}\n${good.join('\n')}\n`:''}
+
+let markCount=0;
+function addMark(){markCount++;const wrap=document.getElementById('marks');const div=document.createElement('div');div.className='item-card';div.innerHTML=`<div class="item-head"><b>Item ${markCount}</b><button type="button" class="danger" onclick="this.closest('.item-card').remove()">Remover</button></div><label>Cicatriz, tatuagem, alteração congênita, alteração adquirida ou sinal</label><textarea class="free" data-mark-field></textarea>`;wrap.appendChild(div)}
+function marksText(){return [...document.querySelectorAll('[data-mark-field]')].map((el,i)=>el.value.trim()?`Item individualizador ${i+1}: ${el.value.trim()}.`:'').filter(Boolean)}
+
+let lesionCount=0;
+function addLesion(){lesionCount++;const wrap=document.getElementById('lesions');const div=document.createElement('div');div.className='item-card';div.dataset.lesion=lesionCount;div.innerHTML=`
+<div class="item-head"><b>Lesão ${lesionCount}</b><button type="button" class="danger" onclick="this.closest('.item-card').remove()">Remover</button></div>
+<div class="sub">Tipo e natureza aparente</div>
+<div class="chips" data-key="lesao_tipo_${lesionCount}">
+<span class="chip">escoriação</span><span class="chip">equimose</span><span class="chip">hematoma</span><span class="chip">ferimento contuso</span><span class="chip">ferimento cortante</span><span class="chip">ferimento punctório</span><span class="chip">ferimento perfurocortante</span><span class="chip">ferimento perfurocontuso</span><span class="chip">ferimento cortocontuso</span><span class="chip">orifício suspeito de PAF</span><span class="chip">fratura exposta</span><span class="chip">amputação/desarticulação</span><span class="chip">mordedura/roedura pós-mortal</span><span class="chip">solução de continuidade putrefativa</span>
+</div>
+<div class="sub">Vitalidade e interpretação</div>
+<div class="chips" data-key="lesao_vital_${lesionCount}">
+<span class="chip">com possível infiltração hemorrágica</span><span class="chip">sem infiltração hemorrágica evidente</span><span class="chip">vitalidade prejudicada pela putrefação</span><span class="chip">aspecto pós-mortal provável</span><span class="chip">necessita correlação com exame interno</span><span class="chip">necessita correlação radiológica</span><span class="chip">necessita histopatologia</span>
+</div>
+<div class="grid"><div><label>Localização</label><input data-lesion-field="local"></div><div><label>Dimensões</label><input data-lesion-field="dimensoes"></div></div>
+<div class="grid"><div><label>Bordas/forma</label><input data-lesion-field="bordas"></div><div><label>Profundidade/direção/planos</label><input data-lesion-field="profundidade"></div></div>
+<label>Descrição livre</label><textarea class="free" data-lesion-field="descricao"></textarea>`;wrap.appendChild(div)}
+function lesionText(){return [...document.querySelectorAll('#lesions .item-card')].map((card,i)=>{const id=card.dataset.lesion;const tipos=[...card.querySelectorAll(`.chips[data-key="lesao_tipo_${id}"] .chip.on`)].map(x=>x.textContent.trim());const vit=[...card.querySelectorAll(`.chips[data-key="lesao_vital_${id}"] .chip.on`)].map(x=>x.textContent.trim());const get=f=>{const el=card.querySelector(`[data-lesion-field="${f}"]`);return el?el.value.trim():''};const parts=[];if(tipos.length)parts.push(`tipo/natureza aparente: ${phraseList(tipos)}`);if(vit.length)parts.push(`vitalidade/interpretação: ${phraseList(vit)}`);if(get('local'))parts.push(`localização: ${get('local')}`);if(get('dimensoes'))parts.push(`dimensões: ${get('dimensoes')}`);if(get('bordas'))parts.push(`bordas/forma: ${get('bordas')}`);if(get('profundidade'))parts.push(`profundidade/direção: ${get('profundidade')}`);if(get('descricao'))parts.push(`descrição: ${get('descricao')}`);return parts.length?`Lesão ${i+1}: ${parts.join('; ')}.`:''}).filter(Boolean)}
+
+function addFragment(fragmento='',lacre=''){const wrap=document.getElementById('fragments');const div=document.createElement('div');div.className='frag-row';div.innerHTML=`<div><label>FRAGMENTO/AMOSTRA</label><input data-frag-name value="${fragmento}"></div><div><label>Nº do lacre</label><input data-frag-lacre value="${lacre}"></div><button type="button" class="danger" onclick="this.closest('.frag-row').remove()">Remover</button>`;wrap.appendChild(div)}
+function fragmentText(){return [...document.querySelectorAll('.frag-row')].map((row,i)=>{const frag=row.querySelector('[data-frag-name]').value.trim();const lacre=row.querySelector('[data-frag-lacre]').value.trim();if(!frag&&!lacre)return'';return `Fragmento/amostra ${i+1}: ${frag||'não especificado'}${lacre?`; Nº do lacre: ${lacre}`:''}.`}).filter(Boolean)}
+function matrixText(){const arr=[...document.querySelectorAll('#matrixBox .matrix-row')].map(row=>{const chip=row.querySelector('.chip'),input=row.querySelector('input');if(!chip.classList.contains('on')&&!input.value.trim())return'';return `${chip.textContent.trim()}${input.value.trim()?` - lacre nº ${input.value.trim()}`:''}`}).filter(Boolean);const f=free('matrizes');if(f)arr.push(f);return arr.length?`Matrizes/amostras: foram registradas/coletadas ${phraseList(arr)}.`:''}
+
+function generateReport(){
+const out=[];
+out.push('NECROPSIA MÉDICO-LEGAL - CADÁVER EM AVANÇADO ESTADO DE PUTREFAÇÃO');out.push('');
+out.push(section('INTRODUÇÃO',[simple('NIC',val('intro_nic')),simple('Data do exame',val('intro_data')),simple('Hora do exame',val('intro_hora'))]));
+out.push(section('1. HISTÓRICO',[val('historico')]));
+out.push(section('2. RECEBIMENTO DO CADÁVER E CONDIÇÕES PARA INÍCIO DO EXAME',[compose('Condições iniciais','condicoes_inicio','O cadáver encontrava-se nas seguintes condições para início do exame:'),simple('Nº do lacre do saco cadavérico',val('lacre_saco')),simple('Responsável pela entrega/remoção',val('responsavel_entrega'))]));
+out.push(section('3. IDENTIFICAÇÃO E CARACTERIZAÇÃO EXTERNA',[simple('NIC',val('nic_identificacao')),simple('Estatura aproximada',val('estatura')),compose('Sexo','sexo','Ao exame externo, o sexo foi registrado como'),compose('Idade aparente','idade_aparente','A idade aparente foi estimada como'),compose('Compleição','compleicao','A compleição corporal foi descrita como'),compose('Cor da pele - classificação IBGE','cor_pele','A cor da pele, quando avaliável, foi registrada como'),simple('Vestes',val('vestes')),simple('Pertences/objetos',val('pertences')),...marksText()]));
+out.push(section('4. FENÔMENOS CADAVÉRICOS TRANSFORMATIVOS',[compose('4.1 Autólise','autolise','Foram observados achados compatíveis com'),compose('4.2 Putrefação','putrefacao','Foram observados sinais putrefativos caracterizados por'),compose('4.3 Liquefação/fase coliquativa','liquefacao','Quanto à liquefação dos tecidos, observaram-se'),compose('4.4 Esqueletização segmentar','esqueletizacao','Quanto à esqueletização segmentar, observaram-se'),compose('4.5 Fauna cadavérica e ação animal','fauna','No tocante à fauna cadavérica e eventual ação animal, registrou-se'),compose('4.6 Limitações do exame decorrentes do estado putrefativo','limitacoes','O estado de conservação impôs as seguintes limitações médico-legais:')]));
+out.push(section('5. PELE, MUCOSAS, ORIFÍCIOS NATURAIS, GENITÁLIA EXTERNA E LESÕES EXTERNAS',[compose('Pele e mucosas avaliáveis','pele','Nas áreas avaliáveis, observou-se'),compose('Orifícios naturais e genitália externa','orificios_genitalia','Ao exame dos orifícios naturais e da genitália externa, registrou-se'),...lesionText()]));
+out.push(section('6. SINAIS EXTERNOS DE VIOLÊNCIA, ASSISTÊNCIA MÉDICA E MANIPULAÇÃO',[compose('Sinais externos de violência','violencia','Dentro do que foi possível examinar, registrou-se'),compose('Sinais de assistência médica ou manipulação','assistencia','Quanto a sinais de assistência médica ou manipulação, observou-se')]));
+const internalLines=internalData.map(o=>{const b=base(o.key),arr=selected(o.key),f=free(o.key),parts=[];if(b)parts.push(b);if(arr.length)parts.push('Os achados selecionados foram: '+phraseList(arr)+'.');if(f)parts.push(f);return parts.length?`${o.title}: ${parts.join(' ')}`:''});
+out.push(section('7. EXAME INTERNO - ROTEIRO POR CAVIDADES E ÓRGÃOS',internalLines));
+out.push(section('8. OSSOS, ARTICULAÇÕES E FRATURAS',[compose('Achados osteoarticulares','ossos','Ao exame osteoarticular, registrou-se')]));
+out.push(section('9. EXAMES COMPLEMENTARES, AMOSTRAS E LACRES',[compose('Exames solicitados','exames','Foram assinalados/solicitados'),matrixText(),...fragmentText()]));
+document.getElementById('output').textContent=out.filter(Boolean).join('\n');
+}
+function copyReport(){generateReport();navigator.clipboard.writeText(document.getElementById('output').textContent).then(()=>alert('Texto copiado.'))}
+function expandAll(open){document.querySelectorAll('details.card').forEach(d=>d.open=open)}
+function clearAll(){if(!confirm('Limpar todos os campos e seleções?'))return;document.querySelectorAll('input,textarea').forEach(x=>{if(!x.dataset.base)x.value=''});document.querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));document.getElementById('marks').innerHTML='';document.getElementById('lesions').innerHTML='';document.getElementById('fragments').innerHTML='';markCount=0;lesionCount=0;document.getElementById('output').textContent=''}
+buildInternal();initChips();addLesion();addMark();addFragment();generateReport();
+</script>
+</body>
+</html>
